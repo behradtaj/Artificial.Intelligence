@@ -13,3 +13,8 @@ def is_goal(state):
     if goal == state:
         return True
     return False
+def is_valid(next_state):
+    x_, y_ = next_state['_']
+    if x_ > 2 or y_ > 2:
+        return False
+    return True
