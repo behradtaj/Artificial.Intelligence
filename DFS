@@ -1,0 +1,10 @@
+import treelib
+import copy
+
+# _ 2 5
+# 3 4 8
+# 1 7 6
+
+actions = {'UP': (0, -1), 'RIGHT': (1, 0), 'DOWN': (0, 1), 'LEFT': (-1, 0)}
+map_width = 3
+map_height = 3
