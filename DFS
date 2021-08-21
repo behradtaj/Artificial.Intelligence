@@ -18,3 +18,12 @@ def is_valid(next_state):
     if x_ > 2 or y_ > 2:
         return False
     return True
+def successor_func(state):
+    next_state = {}
+    space = state['_']
+    for action in actions:
+        underline = space
+        underline[0] += action[0]
+        underline[1] += action[1]
+        if is_valid(space):
+            next_state[action] = next_state
