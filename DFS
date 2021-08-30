@@ -9,23 +9,15 @@ map_width = 3
 map = [[1, 2, 3], [4, 0, 6], [7, 5, 8]]
 actions = {'LEFT': [-1, 0], 'RIGHT': [1, 0], 'UP': [0, 1], 'DOWN': [0, -1]}
 
-def is_goal(state):
-    if goal == state:
+def is_goal(current_map):
+    goal = []
+    for i in range(map_width):
+        goal.append([])
+        for j in range(1, map_width + 1):
+            if (i * map_width + j) != map_width ** 2:
+                goal[-1].append(i * map_width + j)
+            else:
+                goal[-1].append(0)
+    if goal == current_map:
         return True
     return False
-
-def is_valid(next_state):
-    x_, y_ = next_state['_']
-    if x_ > 2 or y_ > 2:
-        return False
-    return True
-
-def successor_func(state):
-    next_state = {}
-    space = state['_']
-    for action in actions:
-        underline = space
-        underline[0] += action[0]
-        underline[1] += action[1]
-        if is_valid(space):
-            next_state[action] = next_state
