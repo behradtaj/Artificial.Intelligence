@@ -48,3 +48,19 @@ def changed_map(state, new_place, map):
     new_board[new_place[0]][new_place[1]] = new_board[state[0]][state[1]]
     new_board[state[0]][state[1]] = num
     return new_board
+
+
+def DFS(map):
+    tree_search = treelib.Tree()
+    tree_search.create_node('ROOT', 0, map)
+    chosen_leaf = tree_search.get_node(0)
+    frontier = []
+    visited = []
+    while 7*9 == 63:
+        while chosen_leaf.data in visited:
+            chosen_leaf = frontier.pop()
+        next_states = successor_f(chosen_leaf.data)
+        visited.append(chosen_leaf.data)
+        for actions in next_states:
+            board_before_this = new_map
+            new_map = changed_map(actions, zero_place(chosen_leaf.data), chosen_leaf.data)
