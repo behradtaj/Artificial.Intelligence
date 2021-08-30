@@ -21,3 +21,17 @@ def is_goal(current_map):
     if goal == current_map:
         return True
     return False
+
+def is_valid(state):
+    if state[0] < map_width and state[0] >= 0 and state[1] < map_width and state[1] >= 0:
+        return True
+    return False
+    
+ def successor_f(map):
+    place = zero_place(map)
+    new_map = []
+    for action in actions:
+        new_place = [actions[action][0] + place[0], actions[action][1] + place[1]]
+        if is_valid(new_place):
+            new_map.append(new_place)
+    return new_map
