@@ -1,23 +1,25 @@
 import treelib
 import copy
 
-# _ 2 5
-# 3 4 8
-# 1 7 6
+# 1 2 3 
+# 4 0 6
+# 7 5 8
 
-actions = {'UP': (0, -1), 'RIGHT': (1, 0), 'DOWN': (0, 1), 'LEFT': (-1, 0)}
 map_width = 3
-map_height = 3
-goal = {1: (0, 0), 2:(1,0), 3:(2,0), 4:(0,1), 5:(1,1), 6:(2,1), 7:(0,2), 8:(1,2), '_':(2,2)}
+map = [[1, 2, 3], [4, 0, 6], [7, 5, 8]]
+actions = {'LEFT': [-1, 0], 'RIGHT': [1, 0], 'UP': [0, 1], 'DOWN': [0, -1]}
+
 def is_goal(state):
     if goal == state:
         return True
     return False
+
 def is_valid(next_state):
     x_, y_ = next_state['_']
     if x_ > 2 or y_ > 2:
         return False
     return True
+
 def successor_func(state):
     next_state = {}
     space = state['_']
