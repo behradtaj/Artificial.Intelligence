@@ -39,7 +39,7 @@ def is_valid(state):
     for action in actions:
         new_place = [actions[action][0] + place[0], actions[action][1] + place[1]]
         if is_valid(new_place):
-            new_map.append(new_place)
+            new_map.append(new_place, action)
     return new_map
 
 def changed_map(state, new_place, map):
@@ -52,15 +52,20 @@ def changed_map(state, new_place, map):
 
 def DFS(map):
     tree_search = treelib.Tree()
-    tree_search.create_node('ROOT', 0, map)
+    tree_search.create_node('ROOT', 0, None map)
+    ID = 1
     chosen_leaf = tree_search.get_node(0)
     frontier = []
     visited = []
-    while 7*9 == 63:
+    while True:
         while chosen_leaf.data in visited:
             chosen_leaf = frontier.pop()
         next_states = successor_f(chosen_leaf.data)
         visited.append(chosen_leaf.data)
         for actions in next_states:
-            board_before_this = new_map
-            new_map = changed_map(actions, zero_place(chosen_leaf.data), chosen_leaf.data)
+            new_map = changed_map(actions[0], zero_place(chosen_leaf.data), chosen_leaf.data)
+            tree_search.create_node(actions[1], ID, chosen_leaf, new_map)
+            frontier.append(tree_search.get_node(ID))
+            if is_goal(new_map):
+                return tree_search, ID
+            ID += 1
