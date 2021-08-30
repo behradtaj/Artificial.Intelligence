@@ -1,6 +1,7 @@
 import treelib
 import copy
-
+import time
+start_time = time.time()
 # 1 2 3 
 # 4 0 6
 # 7 5 8
@@ -69,3 +70,17 @@ def DFS(map):
             if is_goal(new_map):
                 return tree_search, ID
             ID += 1
+
+
+
+
+search_tree, goal_id = DFS(map1)
+final_goal = search_tree.get_node(goal_id)
+depth = 0
+while not final_goal.is_root():
+    depth += 1
+    print(final_goal.tag)
+    final_goal = search_tree.parent(final_goal.identifier)
+end = time.time()
+used_time = end - now
+print('used time is =', used_time, 'nodes:', goal_id, 'depth:', depth)
