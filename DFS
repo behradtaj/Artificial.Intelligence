@@ -22,6 +22,12 @@ def is_goal(current_map):
         return True
     return False
 
+def zero_place(map):
+    for y in range(map_width):
+        for x in range(map_width):
+            if map[y][x] == 0:
+                return [y, x]
+
 def is_valid(state):
     if state[0] < map_width and state[0] >= 0 and state[1] < map_width and state[1] >= 0:
         return True
@@ -35,3 +41,10 @@ def is_valid(state):
         if is_valid(new_place):
             new_map.append(new_place)
     return new_map
+
+def changed_map(state, new_place, map):
+    new_board = deepcopy(map)
+    num = new_board[new_place[0]][new_place[1]]
+    new_board[new_place[0]][new_place[1]] = new_board[state[0]][state[1]]
+    new_board[state[0]][state[1]] = num
+    return new_board
