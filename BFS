@@ -1,1 +1,90 @@
+import treelib
+import copy
+import time
 
+now = time.time()
+# 1 2 3
+# 4 0 6
+# 7 5 8
+
+map_width = 3
+game_map = [[1, 2, 3], [4, 0, 6], [7, 5, 8]]
+actions = {'LEFT': [-1, 0], 'RIGHT': [1, 0], 'UP': [0, 1], 'DOWN': [0, -1]}
+
+
+def is_goal(current_map):
+    goal = []
+    for i in range(map_width):
+        goal.append([])
+        for j in range(1, map_width + 1):
+            if (i * map_width + j) != map_width ** 2:
+                goal[-1].append(i * map_width + j)
+            else:
+                goal[-1].append(0)
+    if goal == current_map:
+        return True
+    return False
+
+
+def zero_place(game_map):
+    for y in range(map_width):
+        for x in range(map_width):
+            if game_map[y][x] == 0:
+                return [y, x]
+
+
+def is_valid(state):
+    if state[0] < map_width and state[0] >= 0 and state[1] < map_width and state[1] >= 0:
+        return True
+    return False
+
+
+def successor_f(game_map):
+    place = zero_place(game_map)
+    new_map = []
+    for action in actions:
+        new_place = [actions[action][0] + place[0], actions[action][1] + place[1]]
+        if is_valid(new_place):
+            new_map.append([new_place, action])
+    return new_map
+
+
+def changed_map(state, new_place, game_map):
+    new_board = copy.deepcopy(game_map)
+    num = new_board[new_place[0]][new_place[1]]
+    new_board[new_place[0]][new_place[1]] = new_board[state[0]][state[1]]
+    new_board[state[0]][state[1]] = num
+    return new_board
+
+
+def DFS(game_map):
+    tree_search = treelib.Tree()
+    tree_search.create_node('ROOT', 0, None, game_map)
+    ID = 1
+    chosen_leaf = tree_search.get_node(0)
+    frontier = []
+    visited = []
+    while True:
+        while chosen_leaf.data in visited:
+            chosen_leaf = frontier.pop(0)
+        next_states = successor_f(chosen_leaf.data)
+        visited.append(chosen_leaf.data)
+        for actions in next_states:
+            new_map = changed_map(actions[0], zero_place(chosen_leaf.data), chosen_leaf.data)
+            tree_search.create_node(actions[1], ID, chosen_leaf, new_map)
+            frontier.append(tree_search.get_node(ID))
+            if is_goal(new_map):
+                return tree_search, ID
+            ID += 1
+
+
+search_tree, goal_id = DFS(game_map)
+final_goal = search_tree.get_node(goal_id)
+depth = 0
+while not final_goal.is_root():
+    depth += 1
+    print(final_goal.tag)
+    final_goal = search_tree.parent(final_goal.identifier)
+end = time.time()
+used_time = end - now
+print('used time is =', used_time, 'nodes:', goal_id, 'depth:', depth)
