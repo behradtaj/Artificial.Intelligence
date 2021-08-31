@@ -28,14 +28,14 @@ def is_valid(state):
     return False
 
 
-def successor_f(game_map):
-    place = zero_place(game_map)
-    new_map = []
+def successor_f(map):
+    place = zero_place(map)
+    new_state = []
     for action in actions:
-        new_place = [actions[action][1] + place[0], actions[action][1] + place[1]]
+        new_place = [actions[action][0] + place[0], actions[action][1] + place[1]]
         if is_valid(new_place):
-            new_map.append([new_place, actions])
-    return new_map
+            new_state.append([new_place, 1, action])
+    return new_state
 
 
 def zero_place(map):
@@ -51,6 +51,7 @@ def changed_map(state, new_place, map):
     new_board[new_place[0]][new_place[1]] = new_board[state[0]][state[1]]
     new_board[state[0]][state[1]] = num
     return new_board
+
 
 
 
@@ -73,7 +74,7 @@ def UCS(map):
         next_states = successor_f(chosen_leaf.data[0])
         visited.append(chosen_leaf.data[0])
         for action in next_states:
-            new_board = changed_map(action[1], zero_place(chosen_leaf.data[0]), chosen_leaf.data[0])
+            new_board = changed_map(action[0], zero_place(chosen_leaf.data[0]), chosen_leaf.data[0])
             search_tree.create_node(action[2], ID, chosen_leaf.identifier, [new_board, 1])
             frontier.append(search_tree.get_node(ID))
 
