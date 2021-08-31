@@ -1,1 +1,94 @@
+import treelib
+from copy import deepcopy
+import time
 
+now = time.time()
+map_width = 3
+map = [[1, 2, 3], [4, 0, 6], [7, 5, 8]]
+actions = {'LEFT': [-1, 0], 'RIGHT': [1, 0], 'UP': [0, 1], 'DOWN': [0, -1]}
+
+
+def is_goal(current_map):
+    goal = []
+    for i in range(map_width):
+        goal.append([])
+        for j in range(1, map_width + 1):
+            if (i * map_width + j) != map_width ** 2:
+                goal[-1].append(i * map_width + j)
+            else:
+                goal[-1].append(0)
+    if goal == current_map:
+        return True
+    return False
+
+
+def is_valid(state):
+    if state[0] < map_width and state[0] >= 0 and state[1] < map_width and state[1] >= 0:
+        return True
+    return False
+
+
+def successor_f(game_map):
+    place = zero_place(game_map)
+    new_map = []
+    for action in actions:
+        new_place = [actions[action][1] + place[0], actions[action][1] + place[1]]
+        if is_valid(new_place):
+            new_map.append([new_place, actions])
+    return new_map
+
+
+def zero_place(map):
+    for y in range(map_width):
+        for x in range(map_width):
+            if map[y][x] == 0:
+                return [y, x]
+
+
+def changed_map(state, new_place, map):
+    new_board = deepcopy(map)
+    num = new_board[new_place[0]][new_place[1]]
+    new_board[new_place[0]][new_place[1]] = new_board[state[0]][state[1]]
+    new_board[state[0]][state[1]] = num
+    return new_board
+
+
+
+def UCS(map):
+    search_tree = treelib.Tree()
+    search_tree.create_node('ROOT', 0, None, [map, 1])
+    ID = 1
+    chosen_leaf = search_tree.get_node(0)
+    frontier, visited = [], []
+    while True:
+        while chosen_leaf.data[0] in visited:
+            maximum = max(frontier)
+            con = True
+            for i in range(-1, -1 * (1 + len(frontier)), -1):
+                if con:
+                    if maximum == frontier[i]:
+                        chosen_leaf = frontier.pop(i)
+                        con = False
+
+        next_states = successor_f(chosen_leaf.data[0])
+        visited.append(chosen_leaf.data[0])
+        for action in next_states:
+            new_board = changed_map(action[1], zero_place(chosen_leaf.data[0]), chosen_leaf.data[0])
+            search_tree.create_node(action[2], ID, chosen_leaf.identifier, [new_board, 1])
+            frontier.append(search_tree.get_node(ID))
+
+            if is_goal(new_board):
+                return search_tree, ID
+            ID += 1
+
+
+search_tree, goal_id = UCS(map)
+final_goal = search_tree.get_node(goal_id)
+depth = 0
+while not final_goal.is_root():
+    depth += 1
+    print(final_goal.tag)
+    final_goal = search_tree.parent(final_goal.identifier)
+end = time.time()
+used_time = end - now
+print('used time is =', used_time, 'nodes:', goal_id, 'depth:', depth)
