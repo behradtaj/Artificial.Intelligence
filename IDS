@@ -61,7 +61,7 @@ def IDS(game_map):
     search_tree = treelib.Tree()
     search_tree.create_node('ROOT', 0, None, [game_map, 0])
     ID = 1
-    chosen_leaf = tree_search.get_node(0)
+    chosen_leaf = search_tree.get_node(0)
     frontier = []
     visited = []
     depth = 0
@@ -72,7 +72,10 @@ def IDS(game_map):
                 depth += 1
             elif frontier[counter].data[1] <= depth:
                 chosen_leaf = frontier.pop(counter)
-
+            else:
+                counter += 1
+            
+          
         next_states = successor_f(chosen_leaf.data[0])
         visited.append(chosen_leaf.data)
         for action in next_states:
@@ -84,7 +87,7 @@ def IDS(game_map):
             if is_goal(new_map):
                 return search_tree, ID
             ID += 1
-
+        depth += 1
 
 search_tree, goal_id = IDS(game_map)
 final_goal = search_tree.get_node(goal_id)
